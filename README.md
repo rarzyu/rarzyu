@@ -17,6 +17,8 @@
 
 ### 📝 ブログの新着
 <!-- blog:start -->
+[【入門】セッションとJWTの違い｜ログイン状態を誰が持つかをコードで解説](https://rarzyu.com/blog/it-programming/solo-development/session-vs-jwt/) - 2026-12-14
+
 [【入門】文字コードとは？文字化けが起きる仕組みをバイトで解説](https://rarzyu.com/blog/it-programming/solo-development/character-encoding-mojibake/) - 2026-12-07
 
 [【入門】HTTPキャッシュの仕組み｜Cache-Controlの使い分けを解説](https://rarzyu.com/blog/it-programming/solo-development/http-cache/) - 2026-11-30
@@ -24,8 +26,6 @@
 [【入門】冪等性（べき等性）とは？二重送信で壊れないAPIをコードで解説](https://rarzyu.com/blog/it-programming/solo-development/idempotency/) - 2026-11-23
 
 [Gitのコミットは差分ではなくスナップショット｜中身を覗いて仕組みを理解](https://rarzyu.com/blog/it-programming/solo-development/git-commit-snapshot/) - 2026-11-16
-
-[【入門】依存性注入（DI）とは？「外から渡す」だけの設計をコードで解説](https://rarzyu.com/blog/it-programming/solo-development/dependency-injection/) - 2026-11-09
 <!-- blog:end -->
 もっと読む → [rarzyu.com](https://rarzyu.com)
 </td><td valign="top" width="50%">

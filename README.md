@@ -1,7 +1,7 @@
 <p align="center">
   <!-- Typing SVG by DenverCoder1 - https://github.com/DenverCoder1/readme-typing-svg -->
   <a href="https://github.com/DenverCoder1/readme-typing-svg">
-    <img alt="Hi, I'm rarzyu" src="https://readme-typing-svg.demolab.com/?lines=Hi%2C%20I%27m%20rarzyu;%E5%80%8B%E4%BA%BA%E9%96%8B%E7%99%BA%E3%81%A7%E3%82%A2%E3%83%97%E3%83%AA%E3%82%923%E6%9C%AC%E3%82%B9%E3%83%88%E3%82%A2%E5%85%AC%E9%96%8B%E4%B8%AD;React%20Native%20%2F%20Next.js%20%2F%20Supabase%20%2F%20Cloudflare;%E6%AF%8E%E9%80%B1%E3%83%96%E3%83%AD%E3%82%B0%E3%81%A7%E6%8A%80%E8%A1%93%E8%A8%98%E4%BA%8B%E3%82%92%E6%9B%B8%E3%81%84%E3%81%A6%E3%81%84%E3%81%BE%E3%81%99&font=Noto+Sans+JP&weight=600&size=22&duration=3500&pause=1000&color=2EA44F&center=true&vCenter=true&width=600&height=50" /></a>
+    <img alt="Hi, I'm rarzyu" src="https://readme-typing-svg.demolab.com/?lines=Hi%2C%20I%27m%20rarzyu;%E5%80%8B%E4%BA%BA%E9%96%8B%E7%99%BA%E3%81%A7%E3%82%A2%E3%83%97%E3%83%AA%E3%82%924%E6%9C%AC%E5%85%AC%E9%96%8B%E4%B8%AD;React%20Native%20%2F%20Next.js%20%2F%20Supabase%20%2F%20Cloudflare;%E6%AF%8E%E9%80%B1%E3%83%96%E3%83%AD%E3%82%B0%E3%81%A7%E6%8A%80%E8%A1%93%E8%A8%98%E4%BA%8B%E3%82%92%E6%9B%B8%E3%81%84%E3%81%A6%E3%81%84%E3%81%BE%E3%81%99&font=Noto+Sans+JP&weight=600&size=22&duration=3500&pause=1000&color=2EA44F&center=true&vCenter=true&width=600&height=50" /></a>
 </p>
 
 <p align="center">
@@ -85,14 +85,16 @@
 
 → ストアで公開中のアプリは [rarzyu.com/projects/](https://rarzyu.com/projects/) でも紹介しています。
 
-#### 資産管理アプリ（開発中）
+#### Saifolio
 
-Excelで運用していた家計・資産管理を Webアプリとして作り直しています（まずは支出の管理から）。
+家賃・サブスク・保険・カードの引落など、くり返し出ていく支出を登録して「これから出ていくお金」が分かる支出管理Webアプリ（PWA）。8言語対応。
 
 - **技術スタック**:
-    - Next.js / Supabase / Cloudflare Workers / PWA
+    - Next.js / Supabase / Cloudflare Workers / Astro / Stripe / PWA
 - **リンク**:
-    - [📄 詳細](projects/asset-management-app.md)
+    - [📄 詳細](projects/Saifolio.md)
+    - [Webアプリ](https://app.saifolio.rarzyu.com)
+    - [Webサイト（LP）](https://saifolio.rarzyu.com)
 
 ### Blog
 

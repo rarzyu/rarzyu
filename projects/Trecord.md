@@ -4,7 +4,7 @@
 [![Google Play](https://img.shields.io/badge/Google%20Play-414141?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.rarzyu.trecord)
 [![Website](https://img.shields.io/badge/LP-trecord.rarzyu.com-2ea44f?style=for-the-badge)](https://trecord.rarzyu.com/ja/)
 
-毎日のトレーニング内容と体重を記録し、グラフで成長を可視化、SNSでシェアできる画像も自動生成する個人開発アプリ。React Native + Hono(AWS Lambda) + RDS(PostgreSQL) のフルスタック構成を1人で設計・実装・運用しています。
+毎日のトレーニング内容と体重を記録し、グラフで成長を可視化、SNSでシェアできる画像も自動生成する個人開発アプリ。React Native + Hono(AWS Lambda) + Supabase(PostgreSQL) のフルスタック構成を1人で設計・実装・運用しています。
 
 > このREADMEは「Trecord で何を考え、どう作ったか」を採用担当者・他のエンジニアに向けて伝えることを目的にしています。リポジトリ自体はprivate管理のため、ここでは設計・運用の意思決定を中心に記載します。
 
@@ -21,10 +21,10 @@
   - [モバイル状態管理 — React Context + TanStack Query](#モバイル状態管理--react-context--tanstack-query)
   - [モバイルフォーム — React Hook Form + Yup](#モバイルフォーム--react-hook-form--yup)
   - [API — Hono on AWS Lambda（`hono/aws-lambda`）](#api--hono-on-aws-lambdahonoaws-lambda)
-  - [DB — PostgreSQL (Amazon RDS) + Prisma](#db--postgresql-amazon-rds--prisma)
+  - [DB — PostgreSQL (Supabase) + Prisma](#db--postgresql-supabase--prisma)
   - [認証 — Amazon Cognito + AWS Amplify](#認証--amazon-cognito--aws-amplify)
   - [インフラ管理 — AWS CDK （TypeScript）](#インフラ管理--aws-cdk-typescript)
-  - [コスト最適化 — NAT Instance (t4g.nano) + S3 Gateway Endpoint](#コスト最適化--nat-instance-t4gnano--s3-gateway-endpoint)
+  - [コスト最適化 — NAT Instance (t4g.nano) + S3 Gateway Endpoint（DB 移行前まで）](#コスト最適化--nat-instance-t4gnano--s3-gateway-endpointdb-移行前まで)
   - [Webサイト — Astro + Tailwind + Cloudflare Pages](#webサイト--astro--tailwind--cloudflare-pages)
   - [多言語対応 — i18next（モバイル）/ 独自i18n + `getStaticPaths`（Astro）](#多言語対応--i18nextモバイル-独自i18n--getstaticpathsastro)
   - [モノレポ — pnpm + Turborepo](#モノレポ--pnpm--turborepo)
@@ -114,17 +114,19 @@ SNSシェア時の画像加工が面倒・自己ベストの気付きが弱い�
     - AWSかつ、低コストにするためにLambdaを前提としたとき、Node.jsが最も相性が良かった
     - Pythonもあるが、モバイル・フロント・バックエンドで1つの言語で統一し、共通処理などをモノレポ構成で共有できるようにしたかったため見送った
 
-### DB — PostgreSQL (Amazon RDS) + Prisma
+### DB — PostgreSQL (Supabase) + Prisma
 - **理由**：
   - 階層構造（Record → Frequency → Item → Set）がリレーショナル要件強め
-  - Prismaで型生成・マイグレーション・query builderが揃う
+  - スキーマの正本は Prisma に置き、型生成・query builder・マイグレーションの差分作りに使う（適用は Supabase の migration）
 - **比較検討**：
   - DynamoDB：複雑な集計が辛い
-  - Supabase：当初はAWS統合のしやすさを優先して見送ったが、現在は移行中（下記）
+  - Amazon RDS：AWS統合のしやすさを優先して当初はこちらを採用し、2026-12 まで本番で使っていた（下記）
   - Aurora：コストが高い 
-- **Supabase への移行（進行中）**：
-  - VPC まわり（RDS・NAT Instance・踏み台）の固定費が今の規模には過剰なため、AWS（RDS・Cognito・NAT・VPC）から Supabase へ段階的に移行中
-  - DB の土台（migration・pgTAP・CI のチェック）は導入済み。DB の切替・認証の切替・AWS の撤去はこれから
+- **RDS から Supabase への移行**：
+  - VPC まわり（RDS・NAT Instance・踏み台）の固定費が今の規模には過剰なため、AWS から Supabase へ段階的に移行中
+  - **DB は 2026-12-24 に本番を切り替え済み**。前日に本番のデータで予行演習をし、当日はアプリをメンテナンス表示にした約20分の間に、データの移行・全テーブルの照合・API の切り替えまで終えた
+  - migration・pgTAP（権限のテスト）・CI のチェックも、切り替えの前に用意した
+  - 認証（Cognito）と API（Lambda）の移行、使わなくなった AWS リソースの撤去はこれから
 
 ### 認証 — Amazon Cognito + AWS Amplify
 - **理由**：
@@ -142,7 +144,9 @@ SNSシェア時の画像加工が面倒・自己ベストの気付きが弱い�
     - AI活用＋インフラに強くないこともあったので、コードで管理して変更履歴も残るCDKを選択
     - ただし、ACMやIAMなど、頻繁に更新しないものはコンソール上で管理を行っている
 
-### コスト最適化 — NAT Instance (t4g.nano) + S3 Gateway Endpoint
+### コスト最適化 — NAT Instance (t4g.nano) + S3 Gateway Endpoint（DB 移行前まで）
+> DB が RDS だったとき（〜2026-12-24）の構成です。DB を Supabase に移し、API の Lambda を VPC の外に出したので、今の API は使っていません（リソースの撤去はこれから）。
+
 - **理由**：
   - NAT Gateway（$30/月）が高すぎたため、 NAT Instance（**約 $3/月**）で1/10
   - Gateway Endpoint（無料）でVPC内からS3アクセス
@@ -152,7 +156,6 @@ SNSシェア時の画像加工が面倒・自己ベストの気付きが弱い�
 - **比較検討**：
   - NAT Gateway：運用は楽だが高い
   - ElasticIP：DB接続のためだけにコストがかかるのは厳しいと感じて見送った
-- **今後**：Supabase への移行で置き換える予定
 
 ### Webサイト — Astro + Tailwind + Cloudflare Pages
 - **理由**：
@@ -234,12 +237,18 @@ JWT検証をAPI Gateway層に寄せることで、Lambdaコールドスタート
 
 個人開発で固定費を抑えつつ、本番運用に耐える構成を目指しました。
 
+**今の構成（DB が Supabase・2026-12-24〜）**
+
+- **Lambda は VPC の外に配置** → Supabase へ TLS で接続。API から見て、常時起動の VPC まわり（RDS・NAT Instance・踏み台）が要らなくなった
+- **アプリから DB への入口は API だけ**：全テーブルで RLS を有効にして公開用のロールには権限を渡さず、API だけが専用のロールで接続（利用者ごとの認可は API の層で行う）
+
+**以前の構成（DB が RDS）**
+
 - **Lambda はプライベートサブネット配置** → RDS（プライベート）に直接接続
 - **NAT Instance（t4g.nano、$3/月）** で外部通信
   - NAT Gateway（$30/月）の1/10
 - **S3 は VPC Gateway Endpoint（無料）** 経由でアクセスし、NATを経由しない
 - **EC2踏み台 + SSHポートフォワード** でDB接続（開発時のみ）
-- いずれも Supabase への移行で置き換える予定
 
 > 個人開発でこそ「**運用コスト・セキュリティ・運用性のバランス**」を最後まで自分で意思決定できるのが価値だと考えています。
 
@@ -322,7 +331,8 @@ trecord/
 │   └── shared          共有の型定義・ユーティリティ
 ├── infra/
 │   ├── cdk             AWS CDKインフラ定義
-│   └── prisma          Prismaスキーマ・マイグレーション
+│   ├── prisma          Prismaスキーマ（型生成の元）
+│   └── supabase        Supabaseの設定・マイグレーション・権限のテスト
 └── docs                設計ドキュメント（ER図・構成図・仕様書等）
 ```
 

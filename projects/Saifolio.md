@@ -59,7 +59,7 @@
 
 ### 個人開発の中での位置づけ
 
-trecord（モバイル × AWS。Supabase へ移行中）・nomow（モバイル × オフライン）・pomo（モバイル × 軽量）に続く第4作で、**Web × Supabase完結スタック** を選択。
+trecord（モバイル × AWS。DB は Supabase へ移行済み・認証と API も移行予定）・nomow（モバイル × オフライン）・pomo（モバイル × 軽量）に続く第4作で、**Web × Supabase完結スタック** を選択。
 
 意図的に違う技術構成にすることで、自分の技術スタックの幅を広げる検証も兼ねています。
 
@@ -127,7 +127,7 @@ PCでもスマホでも見たい課題に対し、**PWA**（`@serwist/next`）�
 - **比較検討**：Hono on Workers / Express
 
 ### DB — PostgreSQL（Supabase）
-- **理由**：リレーショナル要件強め / Supabaseの無料枠500MB
+- **理由**：リレーショナル要件強め / Supabaseは無料枠（500MB）から始められる
 - **比較検討**：DynamoDB / SQLite
 
 ### 認証 — Supabase Auth + SSR（`@supabase/ssr`）
@@ -233,7 +233,7 @@ LPとアプリを **意図的に別ビルド・別ホスティング** に分け
 
 ## 6. 運用で見ること（リリース後）
 
-- **Supabase ダッシュボード**：DB使用量（無料枠500MB）、API呼び出し数、Auth登録数
+- **Supabase ダッシュボード**：DB使用量、API呼び出し数、Auth登録数
 - **Cloudflare Workers**：本アプリのビルド失敗、リクエスト数
 - **Cloudflare Pages**：LP のビルド失敗
 - **エラー監視**：Sentry（本アプリと Edge Function）

@@ -30,13 +30,15 @@
 もっと読む → [rarzyu.com](https://rarzyu.com)
 </td><td valign="top" width="50%">
 
-### 📱 アプリの最新版（App Store）
+### 📱 アプリの最新版
 <!-- apps:start -->
 [**Trecord**](https://apps.apple.com/app/id6754829217) 1.5.0 - 2026-10-24
 
 [**pomo**](https://apps.apple.com/app/id6502401630) 2.2.0 - 2026-08-21
 
 [**nomow**](https://apps.apple.com/app/id6474133320) 2.1.0 - 2026-10-14
+
+[**Saifolio**](https://saifolio.rarzyu.com) 1.0.0 - 2026-12-19
 <!-- apps:end -->
 </td></tr></table>
 
@@ -52,7 +54,7 @@
 日々のトレーニングと体重を記録、グラフで成長を可視化、SNSシェア用画像も自動生成する筋トレ記録アプリ。
 
 - **技術スタック**: 
-    - React Native / Hono(Lambda) / RDS(PostgreSQL) / Cognito / CDK / Astro（AWS から Supabase へ段階的に移行中）
+    - React Native / Hono(Lambda) / Supabase(PostgreSQL) / Cognito / CDK / Astro（AWS から Supabase へ段階的に移行中。DB は移行済み）
 - **リンク**: 
     - [📄 詳細](projects/Trecord.md)
     - [App Store](https://apps.apple.com/app/id6754829217)
@@ -83,8 +85,6 @@
     - [Google Play](https://play.google.com/store/apps/details?id=com.rarzyu.supplement_to_do)
     - [Webサイト](https://nomow.rarzyu.com/ja/)
 
-→ ストアで公開中のアプリは [rarzyu.com/projects/](https://rarzyu.com/projects/) でも紹介しています。
-
 #### Saifolio
 
 家賃・サブスク・保険・カードの引落など、くり返し出ていく支出を登録して「これから出ていくお金」が分かる支出管理Webアプリ（PWA）。8言語対応。
@@ -95,6 +95,8 @@
     - [📄 詳細](projects/Saifolio.md)
     - [Webアプリ](https://app.saifolio.rarzyu.com)
     - [Webサイト（LP）](https://saifolio.rarzyu.com)
+
+→ 公開中のアプリは [rarzyu.com/projects/](https://rarzyu.com/projects/) でも紹介しています。
 
 ### Blog
 

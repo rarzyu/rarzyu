@@ -2,7 +2,8 @@
  * README.md の自動更新欄（ブログの新着・アプリの最新版）を書き換える。
  *
  * - ブログ: rarzyu.com の RSS から新しい記事を5件
- * - アプリ: iTunes lookup API から App Store の今のバージョンと公開日
+ * - アプリ: iTunes lookup API から App Store の今のバージョンと公開日。
+ *   ストアに出していない Web アプリは、下の WEB_APPS に手で書いた値を使う
  *
  * 取得に失敗した・件数が0のときは README を書き換えずに終了コード 1 で終わる。
  * マーカーの間だけを置き換え、結果が今と同じなら書き込まない。
@@ -22,6 +23,14 @@ const APPS = [
     { name: "Trecord", id: "6754829217" },
     { name: "pomo", id: "6502401630" },
     { name: "nomow", id: "6474133320" },
+];
+
+/**
+ * ストアに出していない Web アプリ（リンクは LP）。
+ * 版を外から取れる場所が無いので、リリースのたびに version と releaseDate（JST）を手で書き換える。
+ */
+const WEB_APPS = [
+    { name: "Saifolio", url: "https://saifolio.rarzyu.com", version: "1.0.0", releaseDate: "2026-12-19" },
 ];
 
 /**
@@ -138,17 +147,18 @@ async function fetchAppVersion(app) {
 }
 
 /**
- * アプリの最新版欄の中身を作る。
+ * アプリの最新版欄の中身を作る。App Store のアプリのあとに Web アプリを並べる。
  * @returns {Promise<string>} アプリを1行ずつ空行で区切った Markdown
  */
 async function buildAppsSection() {
-    const lines = await Promise.all(
+    const storeLines = await Promise.all(
         APPS.map(async (app) => {
             const { version, releaseDate } = await fetchAppVersion(app);
             return `[**${app.name}**](https://apps.apple.com/app/id${app.id}) ${version} - ${releaseDate}`;
         }),
     );
-    return lines.join("\n\n");
+    const webLines = WEB_APPS.map((app) => `[**${app.name}**](${app.url}) ${app.version} - ${app.releaseDate}`);
+    return [...storeLines, ...webLines].join("\n\n");
 }
 
 /**

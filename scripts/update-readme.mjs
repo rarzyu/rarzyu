@@ -3,7 +3,7 @@
  *
  * - ブログ: rarzyu.com の RSS から新しい記事を5件
  * - アプリ: iTunes lookup API から App Store の今のバージョンと公開日。
- *   ストアに出していない Web アプリは、下の WEB_APPS に手で書いた値を使う
+ *   ストアに出していない Web アプリは、アプリが公開している JSON（下の WEB_APPS の versionUrl）から取る
  *
  * 取得に失敗した・件数が0のときは README を書き換えずに終了コード 1 で終わる。
  * マーカーの間だけを置き換え、結果が今と同じなら書き込まない。
@@ -27,10 +27,14 @@ const APPS = [
 
 /**
  * ストアに出していない Web アプリ（リンクは LP）。
- * 版を外から取れる場所が無いので、リリースのたびに version と releaseDate（JST）を手で書き換える。
+ * versionUrl は、公開中の版とリリース日（JST）を {"version":"1.0.1","releasedAt":"2026-12-25"} の形で返す URL。
  */
 const WEB_APPS = [
-    { name: "Saifolio", url: "https://saifolio.rarzyu.com", version: "1.0.0", releaseDate: "2026-12-19" },
+    {
+        name: "Saifolio",
+        url: "https://saifolio.rarzyu.com",
+        versionUrl: "https://app.saifolio.rarzyu.com/version.json",
+    },
 ];
 
 /**
@@ -147,6 +151,20 @@ async function fetchAppVersion(app) {
 }
 
 /**
+ * Web アプリが公開している JSON から、今のバージョンとリリース日を取る。
+ * @param {{ name: string, versionUrl: string }} app Web アプリ
+ * @returns {Promise<{ version: string, releaseDate: string }>} バージョンとリリース日（JST）
+ */
+async function fetchWebAppVersion(app) {
+    const data = JSON.parse(await fetchText(app.versionUrl));
+    if (!data?.version || !data?.releasedAt) {
+        throw new Error(`${app.name} の版かリリース日が ${app.versionUrl} から取れませんでした`);
+    }
+    // releasedAt は JST の日付（YYYY-MM-DD）で返るので、そのまま使う
+    return { version: data.version, releaseDate: data.releasedAt };
+}
+
+/**
  * アプリの最新版欄の中身を作る。App Store のアプリのあとに Web アプリを並べる。
  * @returns {Promise<string>} アプリを1行ずつ空行で区切った Markdown
  */
@@ -157,7 +175,12 @@ async function buildAppsSection() {
             return `[**${app.name}**](https://apps.apple.com/app/id${app.id}) ${version} - ${releaseDate}`;
         }),
     );
-    const webLines = WEB_APPS.map((app) => `[**${app.name}**](${app.url}) ${app.version} - ${app.releaseDate}`);
+    const webLines = await Promise.all(
+        WEB_APPS.map(async (app) => {
+            const { version, releaseDate } = await fetchWebAppVersion(app);
+            return `[**${app.name}**](${app.url}) ${version} - ${releaseDate}`;
+        }),
+    );
     return [...storeLines, ...webLines].join("\n\n");
 }
 

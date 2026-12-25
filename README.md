@@ -36,9 +36,9 @@
 
 [**pomo**](https://apps.apple.com/app/id6502401630) 2.2.0 - 2026-08-21
 
-[**nomow**](https://apps.apple.com/app/id6474133320) 2.1.0 - 2026-10-14
+[**nomow**](https://apps.apple.com/app/id6474133320) 2.1.1 - 2026-12-24
 
-[**Saifolio**](https://saifolio.rarzyu.com) 1.0.0 - 2026-12-19
+[**Saifolio**](https://saifolio.rarzyu.com) 1.0.1 - 2026-12-25
 <!-- apps:end -->
 </td></tr></table>
 
